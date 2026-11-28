@@ -1,0 +1,9 @@
+from baby_functions import *
+#programme général:
+# Connexion
+key = None
+
+while key is None:
+    key = baby_connexion()
+awake_state_detection()
+
