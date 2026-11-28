@@ -1,0 +1,46 @@
+from parent_functions import *
+#programme général:
+# Connexion
+key = None
+
+while key is None:
+    key = parent_connexion()
+
+# Les différents modes
+modes = ['Surveillance', 'Gestion lait', 'Température']
+
+
+def menu():
+    a = 0
+    dernier_affichage = None
+
+    while True:
+
+        # Afficher uniquement si le mode change
+        if dernier_affichage != a:
+            display.scroll(modes[a], wait=False)
+            dernier_affichage = a
+
+        # Bouton A : mode suivant
+        if button_a.was_pressed():
+            a = (a + 1) % 3
+
+        # Bouton B : sélectionner le mode
+        if button_b.was_pressed():
+
+            if a == 0:
+                awake_state_detection()
+
+            elif a == 1:
+                # Gestion du lait
+                pass
+
+            elif a == 2:
+                # Affichage température
+                pass
+
+        sleep(50)
+
+
+# Lancement du menu
+menu()
