@@ -1,0 +1,47 @@
+import random
+import music
+from microbit import *
+import radio
+from crypto_functions import *
+from affichage import *
+#detection des états d'éveils du bébé, on veut un mode qui affiche continuellement en temps réel l'état du bébé: repos :) / agité :| / très agité :(  
+def awake_state_detection():
+    while True:
+        radio.on()
+        radio.config(group =23)
+        sleep(1000)
+        state = radio.receive()
+        if state == str(1):
+            display.show(Image.HAPPY)
+        if state == str(2):
+            display.show(Image.SAD)
+            sleep(2000)
+        if state == str(3):
+            display.show(Image.ANGRY)
+            sleep(2000)
+        if button_a.was_pressed() and button_b.was_pressed():
+            return
+
+def parent_connexion():
+    radio.on()
+    radio.config(group=23, power=7, length=32)
+    password = 'A13'
+    display.scroll('Press A to connect', wait=False)
+    while True:
+        while not button_a.was_pressed():
+            sleep(200)
+        display.clear()
+        challenge = radio.receive()
+        if challenge is not None:
+            display.show(Image.HEART)
+            sleep(100)
+            display.clear()
+            radio.send(str(hashing(calculate_challenge_response(challenge, password))))
+            display.show('R')
+            sleep(500)
+            display.clear()
+            chargement()
+            music.play(music.POWER_UP)
+            bonjour()
+            display.scroll('Parent')
+            return password + str(hashing(calculate_challenge_response(challenge, password)))
