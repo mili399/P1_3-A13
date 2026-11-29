@@ -1,0 +1,27 @@
+from microbit import *
+import audio
+
+speaker.on()
+
+def vocal():
+    with open("vocal.raw", "rb") as fichier:
+        while True:
+            donnees = fichier.read(32)
+
+            if not donnees:
+                break
+
+            frame = audio.AudioFrame()
+
+            for i in range(len(donnees)):
+                frame[i] = donnees[i]
+
+            yield frame
+
+while True:
+    if button_a.was_pressed():
+        display.show(Image.HEART)
+        audio.play(vocal())
+        display.clear()
+
+    sleep(20)
