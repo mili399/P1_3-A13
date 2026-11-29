@@ -1,0 +1,8 @@
+from microbit import *
+while True :
+    if temperature() == 20:
+        display.scroll("perfect")
+    elif temperature() >= 16 and temperature() <= 20:
+        display.scroll("safe")
+    else:
+        display.scroll("go check on your baby",delay=70)
