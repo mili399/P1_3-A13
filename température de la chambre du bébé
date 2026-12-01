@@ -1,8 +1,8 @@
 from microbit import *
 while True :
-    if temperature() == 20:
+    if temperature() == 20: # la température parfaite pour le chambre du bébé
         display.scroll("perfect")
-    elif temperature() >= 16 and temperature() <= 20:
+    elif temperature() >= 16 and temperature() <= 20: # si la température est entre 16 et 20
         display.scroll("safe")
     else:
         display.scroll("go check on your baby",delay=70)
