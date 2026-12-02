@@ -1,4 +1,5 @@
 from microbit import *
+import music
 
 zero = Image("09990:"
              "09090:"
@@ -170,85 +171,175 @@ Biberon_icone = Image("00900:"
                       "09590:"
                       "09990")
 
-Rouage_icone = Image("90909:"
+Ampoule_icone = Image("09990:"
+                      "90009:"
+                      "90009:"
+                      "09990:"
+                      "09990")
+
+Musique_icone = Image("09999:"
+                      "09009:"
+                      "09009:"
+                      "99099:"
+                      "99099")
+
+Soleil_icone = Image("90909:"
                      "09990:"
-                     "99099:"
+                     "99999:"
                      "09990:"
                      "90909")
 
-icones = [Biberon_icone, Loupe_icone]
+Lune_icone = Image("00990:"
+                   "09900:"
+                   "09900:"
+                   "09900:"
+                   "00990")
+
+icones = [Biberon_icone, Loupe_icone, Musique_icone, Ampoule_icone]
 biberons = [B0, B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12]
 all_numbers = [zero, un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix, onze, douze]
 
+choix = 0 #correspond à la position du biberon dans le MENU donc on part de 0 car le menu commence par le biberon
+destinations = ["OBJECTIF", "LOUPE", "MUSIQUE", "REGLAGES"]
+etat = "MENU"
+brouillon = 1 #brouillon car avant de confirmer le choix de la dose la variable n'est qu'on brouillon que le parent sélectione
 objectif = 1
+objectif_valide = False
 doses = 0
-visible = True 
+visible = True
 dernier_changement = 0
-choix = 0
-destinations = ["REGLAGE", "REMPLISSAGE"]
 
-etat = "MENU"  #on est dans la partie REGLAGE du MENU pour sélectionner les doses que le bébé consomme dans la journée
+choix_musique = 0
+berceuse1 = ["C4:4", "C4:4", "G4:4", "G4:4", "A4:4", "A4:4", "G4:8"]
+berceuse2 = ["E4:4", "G4:4", "C5:8", "G4:4", "E4:4", "C4:8"]
+berceuse3 = ["A3:8", "C4:8", "E4:8", "C4:8", "A3:16"]
+melodies = [berceuse1, berceuse2, berceuse3]
+
+mode_nuit = False
+
+def montrer(image):
+    if mode_nuit:
+        for x in range(5):
+            for y in range(5):
+                display.set_pixel(x, y, image.get_pixel(x, y) * 4 // 10)
+    else:
+        display.show(image)
+        
 while True:
     if etat == "MENU":
-        if button_a.was_pressed() and choix < 1:
+        if button_a.was_pressed() and choix < 3:
             choix += 1
-        if button_b.was_pressed() and choix > 0:
+        if button_b.was_pressed() and choix > 0:   #reglages permettant de scroll d'icone dans le MENU
             choix -= 1
-        display.show(icones[choix])
-        if pin_logo.is_touched():
-            etat = destinations[choix]
+        montrer(icones[choix])
+        if pin_logo.is_touched(): #on utilise le logo pour entrer dans l'icone
+            if destinations[choix] == "LOUPE" and not objectif_valide:
+                display.show(Image.NO)
+            else:
+                etat = destinations[choix]
+                if etat == "OBJECTIF":
+                    brouillon = objectif
+                if etat == "LOUPE" and doses == 0:
+                    display.scroll("EMPTY")
             button_a.was_pressed()
             button_b.was_pressed()
             sleep(1000)
-    elif etat == "REGLAGE":
-        if button_a.was_pressed() and objectif < 12: #max 12 car c'est le nombre maximum de doses
-            objectif += 1 
-        if button_b.was_pressed() and objectif > 1: #min 1 car c'est minimum 1 dose par jour 
-            objectif -= 1
-        display.show(all_numbers[objectif])
-        
-        if pin_logo.is_touched(): #durant le réglage des doses, on appuie sur logo pour confirmer la dose choisie 
-            display.scroll("OK?") #demande de confirmation au parents avant d'enregistrer le nombre de doses sélectionné
+    
+    elif etat == "OBJECTIF":
+        if button_a.was_pressed() and brouillon < 12:
+            brouillon +=1
+        if button_b.was_pressed() and brouillon > 1:
+            brouillon -= 1
+        montrer(all_numbers[brouillon])
+        if pin_logo.is_touched():
+            display.scroll("OK?")
             button_a.was_pressed()
-            button_b.was_pressed() #on enlève a et b de la mémoire pour éviter une erreur de comptage de dose 
+            button_b.was_pressed()
             etat = "CONFIRMATION"
-            
+    
     elif etat == "CONFIRMATION":
-        display.show(all_numbers[objectif])
+        montrer(all_numbers[brouillon])
         if button_a.was_pressed():
-            display.show(Image.YES) #une fois la dose choisie, le parent confirme en appuyant sur A et une image d'un V apparait
+            display.show(Image.YES)
             sleep(1000)
-            if doses == 0: #si le nombre de dose du biberon est à zéro, le texte "EMPTY" s'affiche
-                display.scroll("EMPTY")
-                button_a.was_pressed()
-                button_b.was_pressed() #on enlève a et b de la mémoire pour éviter une erreur de comptage de dose
+            objectif = brouillon
+            objectif_valide = True
             if doses > objectif:
                 doses = objectif
-            etat = "REMPLISSAGE"
-        if button_b.was_pressed(): #si le parents appuie sur b, alors il retourne au réglage pour resélectionner la dose
-            etat = "REGLAGE"
+            button_a.was_pressed()
+            button_b.was_pressed()
+            choix = 1
+            etat = "MENU"
+        if button_b.was_pressed():
+            etat = "OBJECTIF"
 
-    elif etat == "REMPLISSAGE":
-        if button_a.was_pressed() and doses < objectif:
+    elif etat == "LOUPE":
+        if button_a.was_pressed() and doses < objectif: 
             doses += 1
             if doses == objectif:
-                display.show(biberons[doses])
+                montrer(biberons[doses])
                 sleep(500)
                 display.scroll("FULL")
                 button_a.was_pressed()
                 button_b.was_pressed()
         if button_b.was_pressed() and doses > 0:
             doses -= 1
+            if doses == 0:
+                display.scroll("EMPTY")
+                button_a.was_pressed()
+                button_b.was_pressed()
         if doses == objectif:
             if running_time() - dernier_changement > 500:
                 visible = not visible
                 dernier_changement = running_time()
             if visible:
-                display.show(biberons[doses])
+                montrer(biberons[doses])
             else:
                 display.clear()
         else:
-            display.show(biberons[doses])
+            montrer(biberons[doses])
+        if pin_logo.is_touched():
+            etat = "MENU"
+            button_a.was_pressed()
+            button_b.was_pressed()
+            sleep(1000)
+            
+    elif etat == "MUSIQUE":
+        if button_a.is_pressed() and button_b.is_pressed():
+            etat = "MENU"
+            music.stop()
+            button_a.was_pressed()
+            button_b.was_pressed()
+            sleep(1000)
+        else:
+            if button_a.was_pressed() and choix_musique < 2:
+                choix_musique += 1
+                music.stop()
+            if button_b.was_pressed() and choix_musique > 0:
+                choix_musique -= 1
+                music.stop()
+            montrer(all_numbers[choix_musique + 1])
+            if pin_logo.is_touched():
+                music.play(melodies[choix_musique], wait=False)
+                sleep(1000)
+    
+    elif etat == "REGLAGES":
+        if button_a.was_pressed():
+            mode_nuit = False
+        if button_b.was_pressed():
+            mode_nuit = True
+        if mode_nuit:
+            montrer(Lune_icone)
+        else:
+            montrer(Soleil_icone)
+        if pin_logo.is_touched():
+            etat = "MENU"
+            button_a.was_pressed()
+            button_b.was_pressed()
+            sleep(1000)
+    
+    else:
+        display.show(Image.YES)
         if pin_logo.is_touched():
             etat = "MENU"
             button_a.was_pressed()
