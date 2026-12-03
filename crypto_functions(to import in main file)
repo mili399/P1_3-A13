@@ -48,27 +48,24 @@ def vigenere(message, key, decryption=False):
             text += char
     return text
     
-def send_packet(key, type, content):
+def send_message(key, type, content, nonce):
     radio.on()
     radio.config(group=23)
-    radio.send(str(type)+'|'+vigenere(content,key))
+    radio.send(str(type)+'|'+str(len(conntent))+'|'+vigenere(content,key)+'|'+str(nonce))
 
 #Decrypt and unpack the packet received and return the fields value
-def unpack_data(encrypted_packet, key):
-    packet = encrypted_packet.split('|')
-    packet[1] = vigenere(packet[1], key, decryption=True)
-    return packet[0]+'|'+str(len(packet[1]))+'|'+packet[1]
+def unpack_data(message, key):
+    message = vigenere(message, key, decryption=True)
+    return message
 
 
 #Unpack the packet, check the validity and return the type, length and content
-def receive_packet(key):
+def receive_message(key):
     radio.on()
     radio.config(group=23)
-    encrypted_packet = radio.receive()
-    info = unpack_data(encrypted_packet, key).split('|')
-    type = info[0]
-    lenght = int(info[1])
-    content = info[2]
+    message = radio.receive()
+    message = unpack_data(message, key).split('|')
+    return message
     
 
     """:param (str) packet_received: Paquet reçue
@@ -110,3 +107,7 @@ def respond_to_connexion_request(password):
     answer = hashing(calculate_challenge_response(challenge, password))
     radio.send(str(answer))
     return password + answer
+        
+        
+        
+
