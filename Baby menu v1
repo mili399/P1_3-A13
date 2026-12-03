@@ -1,9 +1,34 @@
 from baby_functions import *
+nonce = 1001
+last_nonce = 1000
 #programme général:
 # Connexion
 key = None
 
 while key is None:
     key = baby_connexion()
-awake_state_detection()
+radio.on()
+radio.config(group=23, power=7, length=32)
+def menu():
+    global key
+    while True:
+        sleep(50)
+        a = message_receive()
+        if int(a[3]) > last_nonce:
+            last_nonce = int(a[3])
+            if a[2] == 'Eveil':
+                awake_state_detection(key)
+            elif a[2] == 'Lait':
+                pass
+            elif a[2] == 'Temp':
+                temperature_detection(key)
+menu()
+
+            
+        
+        
+        
+    
+    
+
 
