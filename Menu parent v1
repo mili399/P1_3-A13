@@ -8,9 +8,12 @@ while key is None:
 
 # Les différents modes
 modes = ['Surveillance', 'Gestion lait', 'Température']
+nonce = 1001
+last_nonce = 1000
 
 
 def menu():
+    global key
     a = 0
     dernier_affichage = None
 
@@ -29,18 +32,33 @@ def menu():
         if button_b.was_pressed():
 
             if a == 0:
-                awake_state_detection()
+                radio.on()
+                radio.config(group=23, power=7, length=32)
+                send_message(key, 0x02, 'Eveil', nonce)
+                nonce += 1
+                awake_state_detection(key)
 
             elif a == 1:
+                radio.on()
+                radio.config(group=23, power=7, length=32)
+                send_message(key, 0x02, 'Lait', nonce)
+                nonce += 1
                 # Gestion du lait
                 pass
 
             elif a == 2:
+                radio.on()
+                radio.config(group=23, power=7, length=32)
+                send_message(key, 0x02, 'Temp', nonce)
+                nonce += 1
                 # Affichage température
-                pass
+                temperature_detection(key)
 
         sleep(50)
 
 
 # Lancement du menu
 menu()
+
+
+
