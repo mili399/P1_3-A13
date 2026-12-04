@@ -1,4 +1,6 @@
 from microbit import *
+import radio
+radio.config(group=13)
 
 zero = Image("09990:"
              "09090:"
@@ -158,51 +160,58 @@ B12 = Image("39993:"
 
 biberons = [B0, B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12]
 all_numbers = [zero, un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix, onze, douze]
-
-objectif = 1
-doses = 0
-visible = True 
-dernier_changement = 0
-
-etat = "REGLAGE"  #on est dans la partie REGLAGE du MENU pour sélectionner les doses que le bébé consomme dans la journée
-while True:
-    if etat == "REGLAGE":
-        if button_a.was_pressed() and objectif < 12: #max 12 car c'est le nombre maximum de doses
+def gestion_du_lait ():
+    objectif = 1
+    doses = 0
+    visible = True 
+    dernier_changement = 0
+    etat = "REGLAGE"  #on est dans la partie REGLAGE du MENU pour sélectionner les doses que le bébé consomme dans la journée
+    while True:
+      if etat == "REGLAGE":
+           if button_a.was_pressed() and objectif < 12: #max 12 car c'est le nombre maximum de doses
             objectif += 1 
-        if button_b.was_pressed() and objectif > 1: #min 1 car c'est minimum 1 dose par jour 
+           if button_b.was_pressed() and objectif > 1: #min 1 car c'est minimum 1 dose par jour 
             objectif -= 1
-        display.show(all_numbers[objectif])
+           display.show(all_numbers[objectif])
         
-        if pin_logo.is_touched(): #durant le réglage des doses, on appuie sur logo pour confirmer la dose choisie 
+           if pin_logo.is_touched(): #durant le réglage des doses, on appuie sur logo pour confirmer la dose choisie 
             display.scroll("OK?") #demande de confirmation au parents avant d'enregistrer le nombre de doses sélectionné
             button_a.was_pressed()
             button_b.was_pressed() #on enlève a et b de la mémoire pour éviter une erreur de comptage de dose 
             etat = "CONFIRMATION"
             
-    elif etat == "CONFIRMATION":
-        display.show(all_numbers[objectif])
-        if button_a.was_pressed():
-            display.show(Image.YES) #une fois la dose choisie, le parent confirme en appuyant sur A et une image d'un V apparait
-            sleep(1000)
-            if doses == 0: #si le nombre de dose du biberon est à zéro, le texte "EMPTY" s'affiche
-                display.scroll("EMPTY")
+           elif etat == "CONFIRMATION":
+            display.show(all_numbers[objectif])
+           if button_a.was_pressed():
+              display.show(Image.YES) #une fois la dose choisie, le parent confirme en appuyant sur A et une image d'un V apparait
+              sleep(1000)
+           if doses == 0: #si le nombre de dose du biberon est à zéro, le texte "EMPTY" s'affiche
+                display.scroll("Empty")
+                radio.on()
+                radio.send(vigenere("0x04|5|Empty")
+               
+               
                 button_a.was_pressed()
                 button_b.was_pressed() #on enlève a et b de la mémoire pour éviter une erreur de comptage de dose
-            if doses > objectif:
+           if doses > objectif:
                 doses = objectif
-            etat = "REMPLISSAGE"
-        if button_b.was_pressed(): #si le parents appuie sur b, alors il retourne au réglage pour resélectionner la dose
-            etat = "REGLAGE"
+                etat = "REMPLISSAGE"
+           if button_b.was_pressed(): #si le parents appuie sur b, alors il retourne au réglage pour resélectionner la dose
+               etat = "REGLAGE"
 
-    elif etat == "REMPLISSAGE":
-        if button_a.was_pressed() and doses < objectif:
-            doses += 1
+           elif etat == "REMPLISSAGE":
+            if button_a.was_pressed() and doses < objectif:
+               doses += 1
+               radio.on()
+                radio.send(vigenere("0x04|"+str(len(str(doses)))+"|"+str(doses))) 
             if doses == objectif:
                 display.show(biberons[doses])
                 sleep(500)
-                display.scroll("FULL")
+                display.scroll("Full")
+                radio.on()
+                radio.send(vigenere("0x04|5|Full")
                 button_a.was_pressed()
                 button_b.was_pressed()
-        if button_b.was_pressed() and doses > 0:
-            doses -= 1
-        display.show(biberons[doses])
+            if button_b.was_pressed() and doses > 0:
+              doses -= 1
+            display.show(biberons[doses])
