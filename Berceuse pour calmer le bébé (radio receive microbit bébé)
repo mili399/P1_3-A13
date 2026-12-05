@@ -1,0 +1,19 @@
+from microbit import *
+import music
+import radio
+
+radio.on()
+radio.config(group=13)
+
+set_volume(50)
+
+while True:
+    message = radio.receive()
+
+    if message == "0x06|4|Sing":
+        music.play([
+            'e4:4', 'f4:4', 'g4:8',
+            'g4:8', 'f4:4', 'e4:4',
+            'd4:4', 'c4:4', 'd4:3',
+            'e4:4', 'c4:4'
+        ]) pour microbit bébé
