@@ -187,7 +187,7 @@ def gestion_du_lait ():
               sleep(1000)
            if doses == 0: #si le nombre de dose du biberon est à zéro, le texte "EMPTY" s'affiche
                 display.scroll("Empty")
-                radio.send(vigenere("0x04|5|Empty")
+                radio.send(vigenere("0x04|5|Empty"))
                
                
                 button_a.was_pressed()
@@ -207,7 +207,7 @@ def gestion_du_lait ():
                 display.show(biberons[doses])
                 sleep(500)
                 display.scroll("Full")
-                    radio.send(vigenere("0x04|4|Full")
+                    radio.send(vigenere("0x04|4|Full"))
                 button_a.was_pressed()
                 button_b.was_pressed()
             if button_b.was_pressed() and doses > 0:
