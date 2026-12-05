@@ -1,0 +1,34 @@
+from microbit import *
+import radio
+
+def attendre_relachement():
+    while pin_logo.is_touched():
+        sleep(20)
+
+def attendre_allumage():
+    radio.off()
+    display.clear()
+
+    while not pin_logo.is_touched():
+        sleep(20)
+
+    attendre_relachement()
+    radio.on()
+    display.scroll("ON")
+
+def verifier_logo():
+    if pin_logo.is_touched():
+        radio.off()
+        attendre_relachement()
+        display.scroll("OFF")
+        attendre_allumage()
+        return True
+
+    return False
+
+def pause_active(duree):
+    debut = running_time()
+
+    while running_time() - debut < duree:
+        verifier_logo()
+        sleep(20)
