@@ -1,7 +1,7 @@
 from microbit import *
 import radio
 radio.config(group=13)
-
+radio.on()
 zero = Image("09990:"
              "09090:"
              "09090:"
@@ -187,7 +187,6 @@ def gestion_du_lait ():
               sleep(1000)
            if doses == 0: #si le nombre de dose du biberon est à zéro, le texte "EMPTY" s'affiche
                 display.scroll("Empty")
-                radio.on()
                 radio.send(vigenere("0x04|5|Empty")
                
                
@@ -202,14 +201,13 @@ def gestion_du_lait ():
            elif etat == "REMPLISSAGE":
             if button_a.was_pressed() and doses < objectif:
                doses += 1
-               radio.on()
-                radio.send(vigenere("0x04|"+str(len(str(doses)))+"|"+str(doses))) 
+               
+            radio.send(vigenere("0x04|"+str(len(str(doses)))+"|"+str(doses))) 
             if doses == objectif:
                 display.show(biberons[doses])
                 sleep(500)
                 display.scroll("Full")
-                radio.on()
-                radio.send(vigenere("0x04|5|Full")
+                    radio.send(vigenere("0x04|4|Full")
                 button_a.was_pressed()
                 button_b.was_pressed()
             if button_b.was_pressed() and doses > 0:
