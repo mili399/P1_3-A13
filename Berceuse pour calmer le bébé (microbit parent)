@@ -1,0 +1,10 @@
+from microbit import *
+import music
+import radio
+radio.config(group = 13)
+radio.on()
+set_volume(50)
+while True:
+    if button_a.was_pressed():
+       radio.send("0x06|4|Sing")
+       music.play(['e4:4', 'f4:4', 'g4:8', 'g4:8', 'f4:4', 'e4:4', 'd4:4', 'c4:4', 'd4:3', 'e4:4', 'c4:4'])
