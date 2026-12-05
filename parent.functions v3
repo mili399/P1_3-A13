@@ -1,0 +1,64 @@
+import random
+from alimentation import *
+import music
+from microbit import *
+import radio
+from crypto_functions import *
+from affichage import *
+
+# Detection des etats d'eveils du bebe
+def awake_state_detection():
+    while True:
+        radio.on()
+        radio.config(group=23)
+        pause_active(1000)
+        state = radio.receive()
+
+        if state == str(1):
+            display.show(Image.HAPPY)
+
+        if state == str(2):
+            display.show(Image.SAD)
+            pause_active(2000)
+
+        if state == str(3):
+            display.show(Image.ANGRY)
+            pause_active(2000)
+
+        if button_a.was_pressed() and button_b.was_pressed():
+            return
+
+
+def parent_connexion():
+    radio.on()
+    radio.config(group=23, power=7, length=32)
+    password = 'A13'
+
+    # ON/OFF
+    display.scroll('Press A to connect', wait=False, loop=True)
+
+    while True:
+        while not button_a.was_pressed():
+
+            # ON/OFF
+            if verifier_logo():
+                display.scroll('Press A to connect', wait=False, loop=True)
+
+            sleep(20)
+
+        display.clear()
+        challenge = radio.receive()
+
+        if challenge is not None:
+            display.show(Image.HEART)
+            pause_active(100)
+            display.clear()
+            radio.send(str(hashing(calculate_challenge_response(challenge, password))))
+            display.show('R')
+            pause_active(500)
+            display.clear()
+            chargement()
+            music.play(music.POWER_UP)
+            bonjour()
+            display.scroll('Parent')
+            return password + str(hashing(calculate_challenge_response(challenge, password)))
