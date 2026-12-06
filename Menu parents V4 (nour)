@@ -195,12 +195,24 @@ Lune_icone = Image("00990:"
                    "09900:"
                    "00990")
 
-icones = [Biberon_icone, Loupe_icone, Musique_icone, Ampoule_icone]
+Thermometre_icone = Image("90999:"
+                          "00900:"
+                          "00900:"
+                          "00900:"
+                          "00999")
+
+Eveil_icone = Image("00900:"
+                    "09990:"
+                    "09990:"
+                    "99999:"
+                    "00900")
+
+icones = [Biberon_icone, Loupe_icone, Musique_icone, Ampoule_icone, Thermometre_icone, Eveil_icone]
 biberons = [B0, B1, B2, B3, B4, B5, B6, B7, B8, B9, B10, B11, B12]
 all_numbers = [zero, un, deux, trois, quatre, cinq, six, sept, huit, neuf, dix, onze, douze]
 
 choix = 0 #correspond à la position du biberon dans le MENU donc on part de 0 car le menu commence par le biberon
-destinations = ["OBJECTIF", "LOUPE", "MUSIQUE", "REGLAGES"]
+destinations = ["OBJECTIF", "LOUPE", "MUSIQUE", "REGLAGES", "TEMPERATURE", "EVEIL"]
 etat = "MENU"
 brouillon = 1 #brouillon car avant de confirmer le choix de la dose la variable n'est qu'on brouillon que le parent sélectione
 objectif = 1
@@ -225,9 +237,19 @@ def montrer(image):
     else:
         display.show(image)
         
+def verifier_temperature():
+    t = temperature()
+    display.scroll(str(t) + "C")
+    if t == 20:
+        display.scroll("PERFECT")
+    elif t >= 16 and t <= 20:
+        display.scroll("SAFE")
+    else:
+        display.scroll("GO CHECK ON YOUR KID", delay=50)  
+        
 while True:
     if etat == "MENU":
-        if button_a.was_pressed() and choix < 3:
+        if button_a.was_pressed() and choix < 5:
             choix += 1
         if button_b.was_pressed() and choix > 0:   #reglages permettant de scroll d'icone dans le MENU
             choix -= 1
@@ -241,6 +263,8 @@ while True:
                     brouillon = objectif
                 if etat == "LOUPE" and doses == 0:
                     display.scroll("EMPTY")
+                if etat == "TEMPERATURE":
+                    verifier_temperature()
             button_a.was_pressed()
             button_b.was_pressed()
             sleep(1000)
@@ -332,6 +356,26 @@ while True:
             montrer(Lune_icone)
         else:
             montrer(Soleil_icone)
+        if pin_logo.is_touched():
+            etat = "MENU"
+            button_a.was_pressed()
+            button_b.was_pressed()
+            sleep(1000)
+
+    elif etat == "TEMPERATURE":
+        montrer(Thermometre_icone)
+        if button_a.was_pressed():
+            verifier_temperature()
+            button_a.was_pressed()
+            button_b.was_pressed()
+        if pin_logo.is_touched():
+            etat = "MENU"
+            button_a.was_pressed()
+            button_b.was_pressed()
+            sleep(1000)
+
+    elif etat == "EVEIL":
+        montrer(Eveil_icone)
         if pin_logo.is_touched():
             etat = "MENU"
             button_a.was_pressed()
