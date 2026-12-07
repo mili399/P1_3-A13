@@ -1,0 +1,320 @@
+from microbit import *
+import radio
+import random
+def attendre_relachement():
+    while pin_logo.is_touched():
+        sleep(20)
+
+def attendre_allumage():
+    radio.off()
+    display.clear()
+
+    while not pin_logo.is_touched():
+        sleep(20)
+
+    attendre_relachement()
+    radio.on()
+    display.scroll("ON")
+
+def reinitialisation():
+    debut = running_time()
+
+    while pin_logo.is_touched():
+        if running_time() - debut >= 5000:
+            display.show(Image.YES)
+            sleep(500)
+            reset()
+
+def verifier_logo():
+    if pin_logo.is_touched():
+        radio.off()
+        attendre_relachement()
+        display.scroll("OFF")
+        attendre_allumage()
+        return True
+
+    return False
+    
+def retour():
+    if pin_logo.is_touched():
+        attendre_relachement()
+        display.clear()
+        return True
+    return False
+           
+
+def pause_active(duree):
+    debut = running_time()
+
+    while running_time() - debut < duree:
+        verifier_logo()
+        sleep(20)
+
+chargement1 = Image("00000:00000:00900:00000:00000")
+chargement2 = Image("00000:09990:09090:09990:00000")
+chargement3 = Image("99999:90009:90009:90009:99999")
+
+B0 = Image("50005:"  #image de biberon qui servira de contenant pour remplir les doses
+           "50005:"  #cette image est utilisée après avoir confirmé le nombre de dose
+           "50005:"
+           "50005:"
+           "55555")
+Loupe_icone = Image("99900:"
+                    "90900:"
+                    "99900:"
+                    "00090:"
+                    "00009")
+
+Biberon_icone = Image("00900:"
+                      "09990:"
+                      "09090:"
+                      "09590:"
+                      "09990")
+def chargement():
+    display.show([chargement1, chargement2, chargement3], delay=500, wait=False, loop=True)
+    import random
+import music
+nonce = 1001
+last_nonce = 1000
+#detection des états d'éveils du bébé, on veut un mode qui affiche continuellement en temps réel l'état du bébé: repos :) / agité :| / très agité :(  
+def shaking():
+    if 2000 > accelerometer.get_strength() > 1400:
+        return 1
+    if accelerometer.get_strength() >= 2000:
+        return 2
+    else:
+        return 0
+def crying():
+    son = microphone.sound_level()
+    if son > 120:
+        set_volume(200)
+        return True
+    else:
+        return False
+radio.on()
+radio.config(group=23, power=7, length=32)
+def awake_state_detection(key):
+    global nonce, last_nonce
+
+    while True:
+        commande = receive_message(key)
+
+        # Vérifier si le parent demande un retour au menu
+        if commande is not None:
+            numero = int(commande[3])
+
+            if numero > last_nonce:
+                last_nonce = numero
+                if commande[2] == 'Menu':
+                    return
+            else:
+                continue
+        # Détection des mouvements et des pleurs
+        mouvement = shaking()
+        bruit = crying()
+
+        if (mouvement == 1 and bruit) or mouvement > 1:
+            display.show(Image.ANGRY)
+            send_message(key, 0x03, 'Angry', nonce)
+            music.play(music.WEDDING)
+
+        elif mouvement == 1 or bruit:
+            display.show(Image.SAD)
+            send_message(key, 0x03, 'Agited', nonce)
+
+        else:
+            display.show(Image.HAPPY)
+            send_message(key, 0x03, 'Calm', nonce)
+
+        nonce += 1
+        sleep(200)
+objectif = 1
+doses = 0
+def milk_detection(key):
+    global nonce, last_nonce, B0, objectif, doses
+    while True:
+        sleep(200)
+        display.show(B0)
+        commande = receive_message(key)
+        # Vérifier si le parent demande un retour au menu
+        if retour():
+            sleep(300)
+            return
+        if commande is not None:
+            numero = int(commande[3])
+
+            if numero > last_nonce:
+                last_nonce = numero
+                if commande[2] == 'Menu':
+                    return
+            else:
+                continue
+        else:
+            continue
+        if commande[2].isdigit():
+            objectif = int(commande[2])
+            while doses > objectif:
+                    doses -= 1
+                    B0.set_pixel(1+doses%3, 3-doses//3, 0)
+                    display.show(B0)
+                 
+        elif commande[2] == 'Plus' or button_a.was_pressed():
+            doses += 1
+            B0.set_pixel(1+(doses-1)%3, 3-(doses-1)//3, 9)
+        elif commande[2] == 'Moins' or button_b.was_pressed():
+            doses -= 1
+            B0.set_pixel(1+doses%3, 3-doses//3, 0)
+             
+def temperature_detection(key):
+    global nonce, last_nonce
+    while True:
+        display.show(Image.HEART)
+        pause_active(200)
+        send_message(key, 0x05, str(temperature()), nonce)
+        nonce += 1
+        commande = receive_message(key)
+        if commande == None:
+            continue 
+        if int(commande[3]) > last_nonce:
+            last_nonce = int(commande[3])
+            if commande[2] == 'Menu':
+                return
+    
+def baby_connexion():
+    set_volume(100)
+    password = 'A13'
+    display.scroll('Press A to connect', wait=False, loop=True)
+    while True:
+        while not button_a.was_pressed():
+            if verifier_logo():
+                display.scroll('Press A to connect', wait=False, loop=True)
+            pause_active(50)
+        chargement()
+        challenge = random.randint(10000, 99999)
+        radio.send(str(challenge))
+        answer = str(hashing(calculate_challenge_response(challenge, password)))
+        sleep(500)
+        reponse = None
+        while reponse == None:
+            reponse = radio.receive()
+        if reponse == answer:
+            music.play(music.POWER_UP,wait=False)
+            display.show(Image.HAPPY)
+            sleep(3000)
+            display.scroll('Baby')
+            return password + answer
+        else:
+            display.show(Image.NO)
+            sleep(1000)
+            reset()
+
+def hashing(string):
+	def to_32(value):
+		value = value % (2 ** 32)
+		if value >= 2**31:
+			value = value - 2 ** 32
+		value = int(value)
+		return value
+
+	if string:
+		x = ord(string[0]) << 7
+		m = 1000003
+		for c in string:
+			x = to_32((x*m) ^ ord(c))
+		x ^= len(string)
+		if x == -1:
+			x = -2
+		return str(x)
+	return ""
+    
+def vigenere(message, key, decryption=False):
+    text = ""
+    key_length = len(key)
+    key_as_int = [ord(k) for k in key]
+
+    for i, char in enumerate(str(message)):
+        key_index = i % key_length
+        #Letters encryption/decryption
+        if char.isalpha():
+            if decryption:
+                modified_char = chr((ord(char.upper()) - key_as_int[key_index] + 26) % 26 + ord('A'))
+            else : 
+                modified_char = chr((ord(char.upper()) + key_as_int[key_index] - 26) % 26 + ord('A'))
+            #Put back in lower case if it was
+            if char.islower():
+                modified_char = modified_char.lower()
+            text += modified_char
+        #Digits encryption/decryption
+        elif char.isdigit():
+            if decryption:
+                modified_char = str((int(char) - key_as_int[key_index]) % 10)
+            else:  
+                modified_char = str((int(char) + key_as_int[key_index]) % 10)
+            text += modified_char
+        else:
+            text += char
+    return text
+    
+def send_message(key, type, content, nonce):
+    radio.send(vigenere(str(type)+'|'+str(len(content))+'|'+content+'|'+str(nonce), key))
+
+#Decrypt and unpack the packet received and return the fields value
+def unpack_data(message, key):
+    message = vigenere(message, key, decryption=True)
+    return message
+
+
+#Unpack the packet, check the validity and return the type, length and content
+def receive_message(key):
+    message = radio.receive()
+    if message == None:
+        return None 
+    message = unpack_data(message, key).split('|')
+    return message
+    
+#Calculate the challenge response
+def calculate_challenge_response(challenge, password):
+    return vigenere(challenge, password)
+    
+#programme général:
+# Connexion
+key = None
+radio.on()
+radio.config(group=23, power=7, length=32)
+
+while key is None:
+    key = baby_connexion()
+def menu():
+    global key, nonce, last_nonce
+    while True:
+        pause_active(100)
+        reinitialisation()
+        sleep(50)
+        display.clear()
+        a = receive_message(key)
+        if button_b.was_pressed():
+            display.show(B0)
+            sleep(2000)
+        if a == None: 
+            continue
+        if int(a[3]) > last_nonce:
+            last_nonce = int(a[3])
+            if a[2] == 'Eveil':
+                awake_state_detection(key)
+            elif a[2] == 'Lait':
+                milk_detection(key)
+            elif a[2] == 'Temp':
+                display.scroll('T')
+                temperature_detection(key)
+menu()
+
+        
+        
+        
+
+
+
+
+
+
+
