@@ -98,9 +98,18 @@ def awake_state_detection(key):
 
     while True:
         commande = receive_message(key)
+        
+
+        if commande is not None:
+             if commande[2] == 'Sing':
+                     music.play([
+            'E4:4', 'F4:4', 'G4:8',
+            'G4:8', 'F4:4', 'E4:4',
+            'D4:4', 'C4:4', 'D4:3',
+            'E4:4', 'C4:4'
+        ])
 
         # Vérifier si le parent demande un retour au menu
-        if commande is not None:
             numero = int(commande[3])
 
             if numero > last_nonce:
@@ -116,7 +125,7 @@ def awake_state_detection(key):
         if (mouvement == 1 and bruit) or mouvement > 1:
             display.show(Image.ANGRY)
             send_message(key, 0x03, 'Angry', nonce)
-            music.play(music.WEDDING)
+           
 
         elif mouvement == 1 or bruit:
             display.show(Image.SAD)
