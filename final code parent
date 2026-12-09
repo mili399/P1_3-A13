@@ -187,7 +187,7 @@ def awake_state_detection(key):
                 display.show(Image.ANGRY)
                 if button_a.was_pressed():
                     send_message(key, 0x06, "Sing", nonce)
-                          nonce += 1
+                    nonce += 1
                
                 sleep(2000)
 
