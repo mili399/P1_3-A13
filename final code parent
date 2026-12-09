@@ -214,10 +214,10 @@ def temperature_detection(key):
             if temp[2].isdigit():
                 temperature = int(temp[2])
 
-                if 19 < temperature < 20:
+                if temperature == 20:
                     display.scroll(str(temperature) + "C perfect", wait=True)
 
-                elif 17 <= temperature <= 36:
+                elif 17 <= temperature <= 20:
                     display.scroll(str(temperature) + "C safe", wait=True)
 
                 else:
